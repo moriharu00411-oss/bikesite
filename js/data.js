@@ -274,6 +274,29 @@ const BIKES = [
     ],
     thumbnail: "https://placehold.co/400x280/1a1a2e/ff4500?text=BMW+S1000RR",
     badge: "プレミアム"
+  },
+  {
+    id: 13,
+    name: "Kawasaki Ninja 650",
+    brand: "Kawasaki",
+    category: "スーパースポーツ",
+    year: 2025,
+    price: 1045000,
+    mileage: 0,
+    engine: "649cc 並列2気筒",
+    power: "67PS",
+    torque: "64Nm",
+    color: "メタリックスパークブラック",
+    condition: "新車",
+    description: "Kawasaki Ninja 650は2025年モデルのスポーツバイクです。649ccの並列2気筒エンジンは扱いやすいトルク特性を持ち、日常の街乗りからツーリングまで幅広く活躍します。シャープなフルカウルデザインと優れた燃費性能を両立した一台です。",
+    features: ["ABS", "トラクションコントロール", "LEDヘッドライト", "スマートフォン連携"],
+    images: [
+      "https://www.goobike.com/newbike/material/img/model/221_kawasaki_ninja650_2025_black.jpg",
+      "https://placehold.co/800x500/16213e/39ff14?text=Ninja+650+Side",
+      "https://placehold.co/800x500/0f3460/39ff14?text=Ninja+650+Detail"
+    ],
+    thumbnail: "https://www.goobike.com/newbike/material/img/model/221_kawasaki_ninja650_2025_black.jpg",
+    badge: "新着"
   }
 ];
 
