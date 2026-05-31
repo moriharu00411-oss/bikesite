@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>購入手続き — MotoGarage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Moto<span>Garage</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">ホーム</a></li>
+      <li><a href="listing.html">在庫一覧</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="cart.html" class="cart-btn">
+        🛒 カート
+        <span id="cart-badge" class="cart-badge">0</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- Steps -->
+<div style="background:var(--bg2); border-bottom:1px solid var(--border); padding:16px 0;">
+  <div class="container">
+    <div style="display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--text2);">
+      <span style="color:var(--accent); font-weight:700;">① お客様情報入力</span>
+      <span>›</span>
+      <span>② 内容確認</span>
+      <span>›</span>
+      <span>③ 完了</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="checkout-main"></div>
+</div>
+
+<!-- Success Modal -->
+<div id="success-modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <h3>ご注文を受け付けました！</h3>
+    <p>担当スタッフよりご連絡いたします。<br>通常1〜2営業日以内にご連絡差し上げます。</p>
+    <a href="index.html" class="btn-primary" onclick="Cart.clear()">トップページへ戻る</a>
+  </div>
+</div>
+
+<footer class="footer" style="margin-top:0;">
+  <div class="container">
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2024 MotoGarage. All rights reserved.</span>
+      <a href="cart.html" class="footer-copy">← カートへ戻る</a>
+    </div>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  Cart.updateBadge();
+
+  const items = Cart.getItems();
+
+  if (items.length === 0) {
+    document.getElementById('checkout-main').innerHTML = `
+      <div style="text-align:center; padding:80px 24px; color:var(--text2);">
+        <h2 style="color:var(--text); margin-bottom:8px;">カートが空です</h2>
+        <p style="margin-bottom:24px;">先にカートに車両を追加してください</p>
+        <a href="listing.html" class="btn-primary">在庫一覧へ</a>
+      </div>`;
+  } else {
+    const total = Cart.total();
+
+    document.getElementById('checkout-main').innerHTML = `
+      <div class="checkout-layout">
+        <div>
+          <form id="checkout-form" onsubmit="submitOrder(event)">
+
+            <div class="form-section">
+              <div class="form-section-title">👤 お客様情報</div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">姓<span class="required">*</span></label>
+                  <input type="text" class="form-input" name="lastName" placeholder="山田" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">名<span class="required">*</span></label>
+                  <input type="text" class="form-input" name="firstName" placeholder="太郎" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">メールアドレス<span class="required">*</span></label>
+                  <input type="email" class="form-input" name="email" placeholder="example@email.com" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">電話番号<span class="required">*</span></label>
+                  <input type="tel" class="form-input" name="phone" placeholder="090-0000-0000" required>
+                </div>
+                <div class="form-group form-full">
+                  <label class="form-label">住所<span class="required">*</span></label>
+                  <input type="text" class="form-input" name="address" placeholder="東京都渋谷区..." required>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">🚚 納車・引き渡し</div>
+              <div class="form-grid">
+                <div class="form-group form-full">
+                  <label class="form-label">ご希望の引き渡し方法<span class="required">*</span></label>
+                  <select class="form-select" name="delivery" required>
+                    <option value="">選択してください</option>
+                    <option value="pickup">店頭引き渡し（無料）</option>
+                    <option value="delivery">ご自宅納車（別途費用）</option>
+                    <option value="transport">陸送手配（別途費用）</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ご希望の引き渡し日</label>
+                  <input type="date" class="form-input" name="deliveryDate">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">ご希望の時間帯</label>
+                  <select class="form-select" name="deliveryTime">
+                    <option value="">指定なし</option>
+                    <option value="am">午前（10:00〜13:00）</option>
+                    <option value="pm">午後（13:00〜18:00）</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">💳 お支払い方法</div>
+              <div class="form-group">
+                <label class="form-label">お支払い方法<span class="required">*</span></label>
+                <select class="form-select" name="payment" required>
+                  <option value="">選択してください</option>
+                  <option value="credit">クレジットカード</option>
+                  <option value="loan">ローン（分割払い）</option>
+                  <option value="transfer">銀行振込</option>
+                  <option value="cash">現金</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">📝 ご要望・メモ</div>
+              <div class="form-group">
+                <label class="form-label">ご要望（任意）</label>
+                <textarea class="form-textarea" name="notes" placeholder="ご質問・ご要望があればご記入ください..."></textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-checkout">注文を確定する →</button>
+          </form>
+        </div>
+
+        <div>
+          <div class="checkout-order-summary">
+            <h3 style="font-size:1rem; font-weight:700; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">注文内容の確認</h3>
+            ${items.map(b => `
+              <div class="checkout-item">
+                <div class="checkout-item-img">
+                  <img src="${b.thumbnail}" alt="${b.name}">
+                </div>
+                <div>
+                  <div class="checkout-item-name">${b.name}</div>
+                  <div style="font-size:0.72rem; color:var(--text2);">${b.year}年式 / ${formatMileage(b.mileage)}</div>
+                  <div class="checkout-item-price">${formatPrice(b.price)}</div>
+                </div>
+              </div>`).join('')}
+            <div class="summary-row" style="margin-top:16px;">
+              <span>小計</span><span>${formatPrice(total)}</span>
+            </div>
+            <div class="summary-row">
+              <span>登録・諸費用</span><span>別途お見積り</span>
+            </div>
+            <div class="summary-total">
+              <span>合計</span><span class="price">${formatPrice(total)}</span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function submitOrder(e) {
+    e.preventDefault();
+    const modal = document.getElementById('success-modal');
+    modal.classList.add('show');
+  }
+</script>
+</body>
+</html>

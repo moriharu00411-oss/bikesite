@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>カート — MotoGarage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Moto<span>Garage</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">ホーム</a></li>
+      <li><a href="listing.html">在庫一覧</a></li>
+      <li><a href="contact.html">お問い合わせ</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="cart.html" class="cart-btn">
+        🛒 カート
+        <span id="cart-badge" class="cart-badge">0</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1 class="page-title">カート</h1>
+    <p class="page-subtitle">選択中の車両一覧</p>
+  </div>
+</div>
+
+<div class="container">
+  <div id="cart-content"></div>
+</div>
+
+<footer class="footer" style="margin-top:0;">
+  <div class="container">
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2024 MotoGarage. All rights reserved.</span>
+      <a href="listing.html" class="footer-copy">← 在庫一覧へ</a>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  Cart.updateBadge();
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.className = 'toast', 2500);
+  }
+
+  function removeItem(id) {
+    Cart.remove(id);
+    showToast('カートから削除しました', 'error');
+    renderCart();
+    Cart.updateBadge();
+  }
+
+  function renderCart() {
+    const items = Cart.getItems();
+    const content = document.getElementById('cart-content');
+
+    if (items.length === 0) {
+      content.innerHTML = `
+        <div class="cart-empty">
+          <div style="font-size:3rem; margin-bottom:16px;">🏍️</div>
+          <h2>カートは空です</h2>
+          <p>気になる車両をカートに追加してみましょう</p>
+          <a href="listing.html" class="btn-primary">在庫一覧を見る</a>
+        </div>`;
+      return;
+    }
+
+    const total = Cart.total();
+    const tax = Math.round(total * 0.1);
+
+    content.innerHTML = `
+      <div class="cart-layout">
+        <div>
+          <div style="font-size:0.85rem; color:var(--text2); margin-bottom:16px;">${items.length}台選択中</div>
+          ${items.map(bike => `
+            <div class="cart-item">
+              <div class="cart-item-img">
+                <img src="${bike.thumbnail}" alt="${bike.name}">
+              </div>
+              <div class="cart-item-info">
+                <div class="cart-item-name">${bike.name}</div>
+                <div class="cart-item-meta">
+                  <span class="bike-tag">${bike.category}</span>
+                  <span class="bike-tag">${bike.year}年式</span>
+                  <span class="bike-tag">${formatMileage(bike.mileage)}</span>
+                </div>
+                <div class="cart-item-price">${formatPrice(bike.price)}<small style="font-size:0.72rem; color:var(--text2); font-weight:400;">（税込）</small></div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+                <a href="detail.html?id=${bike.id}" class="btn-detail" style="font-size:0.75rem;">詳細を見る</a>
+                <button class="cart-item-remove" onclick="removeItem(${bike.id})">削除</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="cart-summary">
+          <h3>注文内容</h3>
+          ${items.map(b => `
+            <div class="summary-row">
+              <span>${b.name}</span>
+              <span>${formatPrice(b.price)}</span>
+            </div>`).join('')}
+          <div class="summary-row" style="margin-top:12px;">
+            <span>小計</span>
+            <span>${formatPrice(total)}</span>
+          </div>
+          <div class="summary-row">
+            <span>消費税（10%）</span>
+            <span>込み</span>
+          </div>
+          <div class="summary-row">
+            <span>登録・納車費用</span>
+            <span style="color:var(--text);">別途お見積り</span>
+          </div>
+          <div class="summary-total">
+            <span>合計</span>
+            <span class="price">${formatPrice(total)}</span>
+          </div>
+          <a href="checkout.html" class="btn-checkout">購入手続きへ →</a>
+          <div style="margin-top:12px; font-size:0.75rem; color:var(--text2); text-align:center;">
+            クレジットカード / ローン / 振込 対応
+          </div>
+        </div>
+      </div>`;
+  }
+
+  renderCart();
+</script>
+</body>
+</html>

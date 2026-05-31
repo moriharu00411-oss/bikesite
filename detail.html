@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>車両詳細 — MotoGarage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Moto<span>Garage</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">ホーム</a></li>
+      <li><a href="listing.html" class="active">在庫一覧</a></li>
+      <li><a href="contact.html">お問い合わせ</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="cart.html" class="cart-btn">
+        🛒 カート
+        <span id="cart-badge" class="cart-badge">0</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div id="detail-content"></div>
+
+<div id="related-section" style="display:none;">
+  <div class="container" style="padding-bottom: 80px;">
+    <div class="section-header flex">
+      <div>
+        <div class="section-label">同カテゴリー</div>
+        <h2 class="section-title">関連車両</h2>
+      </div>
+    </div>
+    <div class="bikes-grid" id="related-bikes"></div>
+  </div>
+</div>
+
+<footer class="footer" style="margin-top:0;">
+  <div class="container">
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2024 MotoGarage. All rights reserved.</span>
+      <a href="listing.html" class="footer-copy">← 在庫一覧へ</a>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  Cart.updateBadge();
+
+  const badgeClass = { 'おすすめ': '', '人気': 'popular', 'プレミアム': 'premium', '新着': 'new' };
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.className = 'toast', 2500);
+  }
+
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  const bike = getBikeById(id);
+
+  if (!bike) {
+    document.getElementById('detail-content').innerHTML = `
+      <div class="container" style="text-align:center; padding:80px 24px;">
+        <h2>車両が見つかりません</h2>
+        <p style="color:var(--text2); margin:12px 0 24px;">指定された車両は存在しないか、既に売約済みの可能性があります。</p>
+        <a href="listing.html" class="btn-primary">在庫一覧へ戻る</a>
+      </div>`;
+  } else {
+    document.title = `${bike.name} — MotoGarage`;
+
+    const badge = bike.badge
+      ? `<span style="background:var(--accent); color:white; padding:3px 10px; border-radius:100px; font-size:0.72rem; font-weight:700;">${bike.badge}</span>`
+      : '';
+
+    const featuresHTML = bike.features.map(f => `<span class="feature-tag">${f}</span>`).join('');
+
+    document.getElementById('detail-content').innerHTML = `
+      <div class="detail-hero">
+        <div class="container">
+          <div class="breadcrumb">
+            <a href="index.html">ホーム</a>
+            <span>›</span>
+            <a href="listing.html">在庫一覧</a>
+            <span>›</span>
+            <a href="listing.html?category=${bike.category}">${bike.category}</a>
+            <span>›</span>
+            <span style="color:var(--text)">${bike.name}</span>
+          </div>
+          <div class="detail-grid">
+            <!-- Gallery -->
+            <div>
+              <div class="gallery-main">
+                <img id="main-img" src="${bike.images[0]}" alt="${bike.name}">
+              </div>
+              <div class="gallery-thumbs">
+                ${bike.images.map((img, i) => `
+                  <div class="gallery-thumb ${i === 0 ? 'active' : ''}" onclick="selectThumb(this, '${img}')">
+                    <img src="${img}" alt="${bike.name} ${i+1}">
+                  </div>`).join('')}
+              </div>
+
+              <!-- Description -->
+              <div style="margin-top:40px;">
+                <div class="section-subtitle">車両説明</div>
+                <p class="description-text">${bike.description}</p>
+              </div>
+
+              <!-- Specs -->
+              <div style="margin-top:32px;">
+                <div class="section-subtitle">スペック詳細</div>
+                <div class="specs-grid">
+                  <div class="spec-item">
+                    <div class="spec-label">エンジン</div>
+                    <div class="spec-value">${bike.engine}</div>
+                  </div>
+                  <div class="spec-item">
+                    <div class="spec-label">最高出力</div>
+                    <div class="spec-value">${bike.power}</div>
+                  </div>
+                  <div class="spec-item">
+                    <div class="spec-label">最大トルク</div>
+                    <div class="spec-value">${bike.torque}</div>
+                  </div>
+                  <div class="spec-item">
+                    <div class="spec-label">年式</div>
+                    <div class="spec-value">${bike.year}年</div>
+                  </div>
+                  <div class="spec-item">
+                    <div class="spec-label">走行距離</div>
+                    <div class="spec-value">${formatMileage(bike.mileage)}</div>
+                  </div>
+                  <div class="spec-item">
+                    <div class="spec-label">カラー</div>
+                    <div class="spec-value">${bike.color}</div>
+                  </div>
+                  <div class="spec-item">
+                    <div class="spec-label">カテゴリー</div>
+                    <div class="spec-value">${bike.category}</div>
+                  </div>
+                  <div class="spec-item">
+                    <div class="spec-label">車両状態</div>
+                    <div class="spec-value">${bike.condition}</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Features -->
+              <div style="margin-top:32px;">
+                <div class="section-subtitle">主な装備・機能</div>
+                <div class="features-list">${featuresHTML}</div>
+              </div>
+            </div>
+
+            <!-- Sticky Sidebar -->
+            <div class="detail-sticky">
+              <div class="detail-badge">${badge}</div>
+              <h1 class="detail-name">${bike.name}</h1>
+              <div class="detail-tags">
+                <span class="bike-tag">${bike.brand}</span>
+                <span class="bike-tag">${bike.category}</span>
+                <span class="bike-tag">${bike.year}年式</span>
+              </div>
+              <div class="detail-price-box">
+                <div class="detail-price-label">販売価格（税込）</div>
+                <div class="detail-price">${formatPrice(bike.price)}<small>（税込）</small></div>
+                <div style="margin-top:12px; font-size:0.78rem; color:var(--text2);">
+                  💳 月々 <strong style="color:var(--text);">${Math.round(bike.price / 84 / 1000).toLocaleString()}千円〜</strong> のローン試算あり
+                </div>
+              </div>
+              <div class="detail-actions">
+                <button class="btn-cart" id="cart-btn" onclick="toggleCart()">
+                  🛒 カートに追加
+                </button>
+                <a href="contact.html?bike=${bike.id}" class="btn-contact-detail">
+                  📧 この車両について問い合わせ
+                </a>
+                <a href="checkout.html" class="btn-secondary" style="justify-content:center; padding:14px;" onclick="if(!Cart.has(${bike.id})){Cart.add(${bike.id});}">
+                  ⚡ すぐに購入手続きへ
+                </a>
+              </div>
+
+              <div style="margin-top:24px; padding:16px; background:var(--bg3); border-radius:8px; font-size:0.8rem; color:var(--text2); line-height:1.7;">
+                <strong style="color:var(--text);">✓ 安心の保証</strong><br>
+                全車両納車後1ヶ月・1,000kmの走行保証付き。<br>
+                点検整備記録簿もご確認いただけます。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    updateCartBtn();
+
+    // Related bikes
+    const related = BIKES.filter(b => b.category === bike.category && b.id !== bike.id).slice(0, 3);
+    if (related.length > 0) {
+      document.getElementById('related-section').style.display = 'block';
+      document.getElementById('related-bikes').innerHTML = related.map(b => `
+        <div class="bike-card" onclick="location.href='detail.html?id=${b.id}'">
+          <div class="bike-card-img">
+            <img src="${b.thumbnail}" alt="${b.name}" loading="lazy">
+            ${b.badge ? `<div class="bike-badge ${badgeClass[b.badge] || ''}">${b.badge}</div>` : ''}
+          </div>
+          <div class="bike-card-body">
+            <div class="bike-meta">
+              <span class="bike-tag">${b.category}</span>
+              <span class="bike-tag">${b.year}年</span>
+            </div>
+            <div class="bike-name">${b.name}</div>
+            <div class="bike-spec-row">
+              <span class="bike-spec">${b.engine}</span>
+              <span class="bike-spec">${formatMileage(b.mileage)}</span>
+            </div>
+            <div class="bike-card-footer">
+              <div class="bike-price">${formatPrice(b.price)}</div>
+              <button class="btn-detail">詳細を見る</button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+  }
+
+  function selectThumb(el, src) {
+    document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('main-img').src = src;
+  }
+
+  function updateCartBtn() {
+    const btn = document.getElementById('cart-btn');
+    if (!btn || !bike) return;
+    if (Cart.has(bike.id)) {
+      btn.textContent = '✓ カートに追加済み';
+      btn.className = 'btn-cart in-cart';
+    } else {
+      btn.innerHTML = '🛒 カートに追加';
+      btn.className = 'btn-cart';
+    }
+  }
+
+  function toggleCart() {
+    if (!bike) return;
+    if (Cart.has(bike.id)) {
+      Cart.remove(bike.id);
+      showToast('カートから削除しました', 'error');
+    } else {
+      Cart.add(bike.id);
+      showToast('カートに追加しました！');
+    }
+    updateCartBtn();
+  }
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.className = 'toast', 2500);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>在庫一覧 — MotoGarage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Moto<span>Garage</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">ホーム</a></li>
+      <li><a href="listing.html" class="active">在庫一覧</a></li>
+      <li><a href="contact.html">お問い合わせ</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="cart.html" class="cart-btn">
+        🛒 カート
+        <span id="cart-badge" class="cart-badge">0</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1 class="page-title">在庫一覧</h1>
+    <p class="page-subtitle">全 <span id="total-count">0</span> 台の在庫から理想の一台を見つけよう</p>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+  <div class="filter-inner">
+    <div class="search-wrapper">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" class="filter-input" placeholder="車名・メーカーで検索...">
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">カテゴリー</span>
+      <select id="category-filter" class="filter-select">
+        <option value="">すべて</option>
+        <option value="ネイキッド">ネイキッド</option>
+        <option value="スーパースポーツ">スーパースポーツ</option>
+        <option value="アドベンチャー">アドベンチャー</option>
+        <option value="クルーザー">クルーザー</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">メーカー</span>
+      <select id="brand-filter" class="filter-select">
+        <option value="">すべて</option>
+        <option value="Honda">Honda</option>
+        <option value="Yamaha">Yamaha</option>
+        <option value="Kawasaki">Kawasaki</option>
+        <option value="Suzuki">Suzuki</option>
+        <option value="Ducati">Ducati</option>
+        <option value="BMW">BMW</option>
+        <option value="Harley-Davidson">Harley-Davidson</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">価格</span>
+      <select id="price-filter" class="filter-select">
+        <option value="">指定なし</option>
+        <option value="0-1000000">100万円以下</option>
+        <option value="1000000-1500000">100〜150万円</option>
+        <option value="1500000-2000000">150〜200万円</option>
+        <option value="2000000-99999999">200万円以上</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">並び順</span>
+      <select id="sort-filter" class="filter-select">
+        <option value="default">おすすめ順</option>
+        <option value="price-asc">価格が安い順</option>
+        <option value="price-desc">価格が高い順</option>
+        <option value="year-desc">年式が新しい順</option>
+        <option value="mileage-asc">走行距離が少ない順</option>
+      </select>
+    </div>
+    <button class="filter-reset" onclick="resetFilters()">リセット</button>
+    <span class="results-count" id="results-count"></span>
+  </div>
+</div>
+
+<!-- Listing Grid -->
+<div class="container" style="padding-top: 40px; padding-bottom: 80px;">
+  <div class="listing-grid" id="bikes-grid"></div>
+</div>
+
+<footer class="footer" style="margin-top:0;">
+  <div class="container">
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2024 MotoGarage. All rights reserved.</span>
+      <a href="index.html" class="footer-copy">← トップページへ</a>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  Cart.updateBadge();
+
+  const badgeClass = { 'おすすめ': '', '人気': 'popular', 'プレミアム': 'premium', '新着': 'new' };
+
+  function renderBikeCard(bike) {
+    const badge = bike.badge
+      ? `<div class="bike-badge ${badgeClass[bike.badge] || ''}">${bike.badge}</div>`
+      : '';
+    return `
+      <div class="bike-card" onclick="location.href='detail.html?id=${bike.id}'">
+        <div class="bike-card-img">
+          <img src="${bike.thumbnail}" alt="${bike.name}" loading="lazy">
+          ${badge}
+        </div>
+        <div class="bike-card-body">
+          <div class="bike-meta">
+            <span class="bike-tag">${bike.category}</span>
+            <span class="bike-tag">${bike.year}年</span>
+            <span class="bike-tag">${bike.brand}</span>
+          </div>
+          <div class="bike-name">${bike.name}</div>
+          <div class="bike-spec-row">
+            <span class="bike-spec"><span class="bike-spec-icon">⚙</span>${bike.engine}</span>
+            <span class="bike-spec"><span class="bike-spec-icon">📍</span>${formatMileage(bike.mileage)}</span>
+          </div>
+          <div class="bike-card-footer">
+            <div class="bike-price">${formatPrice(bike.price)}<small>（税込）</small></div>
+            <button class="btn-detail" onclick="event.stopPropagation(); location.href='detail.html?id=${bike.id}'">詳細を見る</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function getFiltered() {
+    const search = document.getElementById('search-input').value.toLowerCase();
+    const category = document.getElementById('category-filter').value;
+    const brand = document.getElementById('brand-filter').value;
+    const price = document.getElementById('price-filter').value;
+    const sort = document.getElementById('sort-filter').value;
+
+    let results = BIKES.filter(b => {
+      if (search && !b.name.toLowerCase().includes(search) && !b.brand.toLowerCase().includes(search)) return false;
+      if (category && b.category !== category) return false;
+      if (brand && b.brand !== brand) return false;
+      if (price) {
+        const [min, max] = price.split('-').map(Number);
+        if (b.price < min || b.price > max) return false;
+      }
+      return true;
+    });
+
+    if (sort === 'price-asc') results.sort((a, b) => a.price - b.price);
+    else if (sort === 'price-desc') results.sort((a, b) => b.price - a.price);
+    else if (sort === 'year-desc') results.sort((a, b) => b.year - a.year);
+    else if (sort === 'mileage-asc') results.sort((a, b) => a.mileage - b.mileage);
+
+    return results;
+  }
+
+  function render() {
+    const bikes = getFiltered();
+    const grid = document.getElementById('bikes-grid');
+    document.getElementById('results-count').textContent = `${bikes.length}台表示中`;
+
+    if (bikes.length === 0) {
+      grid.innerHTML = `<div class="no-results"><h3>条件に合う車両が見つかりません</h3><p>検索条件を変更してみてください</p></div>`;
+      return;
+    }
+    grid.innerHTML = bikes.map(renderBikeCard).join('');
+  }
+
+  function resetFilters() {
+    document.getElementById('search-input').value = '';
+    document.getElementById('category-filter').value = '';
+    document.getElementById('brand-filter').value = '';
+    document.getElementById('price-filter').value = '';
+    document.getElementById('sort-filter').value = 'default';
+    render();
+  }
+
+  // Apply URL params
+  const params = new URLSearchParams(location.search);
+  if (params.get('category')) document.getElementById('category-filter').value = params.get('category');
+  if (params.get('brand')) document.getElementById('brand-filter').value = params.get('brand');
+
+  document.getElementById('total-count').textContent = BIKES.length;
+  document.getElementById('search-input').addEventListener('input', render);
+  document.getElementById('category-filter').addEventListener('change', render);
+  document.getElementById('brand-filter').addEventListener('change', render);
+  document.getElementById('price-filter').addEventListener('change', render);
+  document.getElementById('sort-filter').addEventListener('change', render);
+
+  render();
+</script>
+</body>
+</html>

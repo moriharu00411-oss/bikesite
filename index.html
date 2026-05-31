@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MotoGarage — プレミアムバイク販売</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Moto<span>Garage</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">ホーム</a></li>
+      <li><a href="listing.html">在庫一覧</a></li>
+      <li><a href="contact.html">お問い合わせ</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="cart.html" class="cart-btn">
+        🛒 カート
+        <span id="cart-badge" class="cart-badge">0</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">⚡ 厳選された中古バイク専門店</div>
+    <h1 class="hero-title">
+      走りを愛する者のための<br>
+      <span class="accent">プレミアム</span>バイクショップ
+    </h1>
+    <p class="hero-subtitle">
+      全車両徹底点検済み。ネイキッドからアドベンチャー、スーパースポーツまで常時100台以上の在庫をご用意しています。
+    </p>
+    <div class="hero-actions">
+      <a href="listing.html" class="btn-primary">在庫を見る →</a>
+      <a href="contact.html" class="btn-secondary">お問い合わせ</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num">120<span>+</span></div>
+        <div class="hero-stat-label">在庫台数</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">15<span>年</span></div>
+        <div class="hero-stat-label">営業実績</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">4.9<span>★</span></div>
+        <div class="hero-stat-label">顧客満足度</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">3,200<span>+</span></div>
+        <div class="hero-stat-label">累計販売台数</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="section" style="background: var(--bg2);">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">カテゴリー</div>
+      <h2 class="section-title">ジャンルから探す</h2>
+    </div>
+    <div class="category-grid">
+      <a href="listing.html?category=ネイキッド" class="category-card">
+        <div class="category-icon">🏍️</div>
+        <div>
+          <div class="category-name">ネイキッド</div>
+          <div class="category-count">4台在庫</div>
+        </div>
+      </a>
+      <a href="listing.html?category=スーパースポーツ" class="category-card">
+        <div class="category-icon">🏁</div>
+        <div>
+          <div class="category-name">スーパースポーツ</div>
+          <div class="category-count">4台在庫</div>
+        </div>
+      </a>
+      <a href="listing.html?category=アドベンチャー" class="category-card">
+        <div class="category-icon">🌍</div>
+        <div>
+          <div class="category-name">アドベンチャー</div>
+          <div class="category-count">2台在庫</div>
+        </div>
+      </a>
+      <a href="listing.html?category=クルーザー" class="category-card">
+        <div class="category-icon">🛣️</div>
+        <div>
+          <div class="category-name">クルーザー</div>
+          <div class="category-count">2台在庫</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Bikes -->
+<section class="section">
+  <div class="container">
+    <div class="section-header flex">
+      <div>
+        <div class="section-label">おすすめ</div>
+        <h2 class="section-title">注目の在庫</h2>
+      </div>
+      <a href="listing.html" class="view-all">全ての在庫を見る →</a>
+    </div>
+    <div class="bikes-grid" id="featured-bikes"></div>
+  </div>
+</section>
+
+<!-- Why Us -->
+<section class="section" style="background: var(--bg2);">
+  <div class="container">
+    <div class="section-header" style="text-align:center; margin-bottom:48px;">
+      <div class="section-label">安心のサービス</div>
+      <h2 class="section-title">MotoGarageを選ぶ理由</h2>
+    </div>
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:24px;">
+      <div style="background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius); padding:32px; text-align:center;">
+        <div style="font-size:2.5rem; margin-bottom:16px;">🔍</div>
+        <h3 style="font-size:1rem; font-weight:700; margin-bottom:8px;">徹底した車両点検</h3>
+        <p style="font-size:0.85rem; color:var(--text2); line-height:1.7;">全車両100項目以上の点検を実施。安心してお乗りいただける状態でご提供します。</p>
+      </div>
+      <div style="background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius); padding:32px; text-align:center;">
+        <div style="font-size:2.5rem; margin-bottom:16px;">💳</div>
+        <h3 style="font-size:1rem; font-weight:700; margin-bottom:8px;">充実したローン</h3>
+        <p style="font-size:0.85rem; color:var(--text2); line-height:1.7;">最長84回払い対応。審査も最短即日で結果をお伝えします。</p>
+      </div>
+      <div style="background:var(--card-bg); border:1px solid var(--border); border-radius:var(--radius); padding:32px; text-align:center;">
+        <div style="font-size:2.5rem; margin-bottom:16px;">🚚</div>
+        <h3 style="font-size:1rem; font-weight:700; margin-bottom:8px;">全国納車対応</h3>
+        <p style="font-size:0.85rem; color:var(--text2); line-height:1.7;">ご自宅まで直接納車いたします。遠方のお客様もお気軽にご相談ください。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">Moto<span>Garage</span></div>
+        <p class="footer-desc">プレミアムバイクの売買専門店。<br>厳選された中古バイクを全国へお届けします。</p>
+      </div>
+      <div class="footer-col">
+        <h4>メニュー</h4>
+        <ul class="footer-links">
+          <li><a href="index.html">ホーム</a></li>
+          <li><a href="listing.html">在庫一覧</a></li>
+          <li><a href="contact.html">お問い合わせ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>カテゴリー</h4>
+        <ul class="footer-links">
+          <li><a href="listing.html?category=ネイキッド">ネイキッド</a></li>
+          <li><a href="listing.html?category=スーパースポーツ">スーパースポーツ</a></li>
+          <li><a href="listing.html?category=アドベンチャー">アドベンチャー</a></li>
+          <li><a href="listing.html?category=クルーザー">クルーザー</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>サポート</h4>
+        <ul class="footer-links">
+          <li><a href="#">よくある質問</a></li>
+          <li><a href="#">プライバシーポリシー</a></li>
+          <li><a href="#">特定商取引法</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2024 MotoGarage. All rights reserved.</span>
+      <span class="footer-copy">東京都渋谷区 〒150-0001 / TEL: 03-XXXX-XXXX</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/cart.js"></script>
+<script>
+  Cart.updateBadge();
+
+  const badgeClass = { 'おすすめ': '', '人気': 'popular', 'プレミアム': 'premium', '新着': 'new' };
+
+  function renderBikeCard(bike) {
+    const badge = bike.badge
+      ? `<div class="bike-badge ${badgeClass[bike.badge] || ''}">${bike.badge}</div>`
+      : '';
+    return `
+      <div class="bike-card" onclick="location.href='detail.html?id=${bike.id}'">
+        <div class="bike-card-img">
+          <img src="${bike.thumbnail}" alt="${bike.name}" loading="lazy">
+          ${badge}
+        </div>
+        <div class="bike-card-body">
+          <div class="bike-meta">
+            <span class="bike-tag">${bike.category}</span>
+            <span class="bike-tag">${bike.year}年</span>
+          </div>
+          <div class="bike-name">${bike.name}</div>
+          <div class="bike-spec-row">
+            <span class="bike-spec"><span class="bike-spec-icon">⚙</span>${bike.engine}</span>
+            <span class="bike-spec"><span class="bike-spec-icon">📍</span>${formatMileage(bike.mileage)}</span>
+          </div>
+          <div class="bike-card-footer">
+            <div class="bike-price">${formatPrice(bike.price)}<small>（税込）</small></div>
+            <button class="btn-detail">詳細を見る</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  const featured = BIKES.filter(b => b.badge === 'おすすめ' || b.badge === '人気').slice(0, 6);
+  document.getElementById('featured-bikes').innerHTML = featured.map(renderBikeCard).join('');
+</script>
+</body>
+</html>
